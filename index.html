@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metro Route Finder – Fewest Stops (Graph & BFS Demonstration)</title>
+  <meta name="description" content="Metro Route Finder – Fewest Stops: An interactive college mini-project demonstrating Graph, Breadth-First Search (BFS), and Custom Queue on the Bengaluru Metro network.">
+  <meta name="keywords" content="Metro Route Finder, BFS Algorithm, Graph Adjacency List, Custom Queue, Data Structures, Namma Metro Bengaluru">
+  <meta name="author" content="Data Structures & Applications Mini-Project">
+
+  <!-- Open Graph (OG) Meta Tags for Social & Web Previews -->
+  <meta property="og:title" content="Metro Route Finder – Fewest Stops (Graph & BFS Demonstration)">
+  <meta property="og:description" content="Interactive college mini-project demonstrating Graph Adjacency List, Custom Queue, and BFS algorithm on the Bengaluru Metro network.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Metro Route Finder">
+  <meta property="og:locale" content="en_IN">
+  
+  <!-- Twitter Card Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Metro Route Finder – Fewest Stops">
+  <meta name="twitter:description" content="Find the metro route with the fewest stops using Breadth-First Search (BFS) and custom data structures.">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Top Announcement / College Banner -->
+  <aside class="project-tag-bar">
+    <div class="container tag-bar-content">
+      <span class="college-badge">🎓 College Mini-Project</span>
+      <span class="course-text">Data Structures & Applications &bull; <strong>Graph + BFS + Custom Queue</strong></span>
+      <span class="live-pill"><span class="pulse-dot"></span> Interactive Simulation</span>
+    </div>
+  </aside>
+
+  <!-- Main Navigation Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 48 48" width="40" height="40" aria-label="Metro Train Logo">
+            <rect x="6" y="8" width="36" height="30" rx="6" fill="#008751" />
+            <rect x="10" y="13" width="12" height="10" rx="2" fill="#ffffff" />
+            <rect x="26" y="13" width="12" height="10" rx="2" fill="#ffffff" />
+            <circle cx="15" cy="30" r="3" fill="#ffffff" />
+            <circle cx="33" cy="30" r="3" fill="#ffffff" />
+            <line x1="16" y1="38" x2="10" y2="44" stroke="#1a237e" stroke-width="3" stroke-linecap="round" />
+            <line x1="32" y1="38" x2="38" y2="44" stroke="#1a237e" stroke-width="3" stroke-linecap="round" />
+            <line x1="12" y1="44" x2="36" y2="44" stroke="#1a237e" stroke-width="2" />
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>Metro Route Finder</h1>
+          <p class="tagline">Fewest Stops Calculator &bull; Namma Metro Network Demo</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Main Navigation">
+        <a href="#route-finder-section" class="nav-link active">Route Finder</a>
+        <a href="#map-section" class="nav-link">Network Map</a>
+        <a href="#visualizer-section" class="nav-link">BFS Visualizer</a>
+        <a href="#data-structures-section" class="nav-link">DS & Theory</a>
+        <a href="#viva-section" class="nav-link">Viva Q&A</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero / Introduction Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-badge">Real-World Graph Theory in Action</div>
+          <h2>Find Metro Routes with the <span>Fewest Stops</span></h2>
+          <p class="hero-desc">
+            This interactive application models a metro transit network as an <strong>Unweighted Graph</strong>
+            and uses the <strong>Breadth-First Search (BFS)</strong> algorithm powered by a 
+            <strong>Custom FIFO Queue</strong> to calculate the optimal path with the fewest number of station hops.
+          </p>
+
+          <!-- Core DS Pills -->
+          <div class="ds-concept-row">
+            <div class="concept-chip">
+              <span class="chip-icon">🌐</span>
+              <div>
+                <strong>Graph (V, E)</strong>
+                <p>16 Vertices &bull; 15 Connections</p>
+              </div>
+            </div>
+            <div class="concept-chip">
+              <span class="chip-icon">🚶</span>
+              <div>
+                <strong>BFS Traversal</strong>
+                <p>Level-by-level shortest path</p>
+              </div>
+            </div>
+            <div class="concept-chip">
+              <span class="chip-icon">📥</span>
+              <div>
+                <strong>Custom Queue</strong>
+                <p>FIFO: Enqueue &amp; Dequeue</p>
+              </div>
+            </div>
+            <div class="concept-chip">
+              <span class="chip-icon">⚡</span>
+              <div>
+                <strong>Time Complexity</strong>
+                <p>O(V + E) Linear Time</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Test Preset Buttons -->
+    <section class="presets-section">
+      <div class="container">
+        <div class="presets-wrapper">
+          <span class="presets-title">⚡ Quick Test Scenarios (Viva & Demo):</span>
+          <div class="preset-buttons" id="presetButtons">
+            <button type="button" class="preset-btn" data-from="Whitefield" data-to="Silk Institute">
+              🟣 Whitefield &rarr; 🟢 Silk Institute (Interchange)
+            </button>
+            <button type="button" class="preset-btn" data-from="Indiranagar" data-to="MG Road">
+              🟣 Indiranagar &rarr; 🟣 MG Road (Direct 1 Stop)
+            </button>
+            <button type="button" class="preset-btn" data-from="Peenya" data-to="Vijayanagar">
+              🟢 Peenya &rarr; 🟣 Vijayanagar (Via Majestic)
+            </button>
+            <button type="button" class="preset-btn" data-from="Lalbagh" data-to="RV Road">
+              🟢 Lalbagh &rarr; 🟢 RV Road (Same Line)
+            </button>
+            <button type="button" class="preset-btn" data-from="Majestic" data-to="Majestic">
+              🔄 Majestic &rarr; Majestic (Same Station Edge Case)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Section: Route Finder Form & Results -->
+    <section class="finder-section" id="route-finder-section">
+      <div class="container grid-two-col">
+        
+        <!-- Left Column: Search Form Card -->
+        <div class="card finder-card">
+          <div class="card-header">
+            <div class="card-icon-badge">🚆</div>
+            <div>
+              <h3>Find Shortest Metro Route</h3>
+              <p class="card-subtitle">Select origin and destination stations</p>
+            </div>
+          </div>
+
+          <form id="routeForm" class="route-form">
+            <!-- Source Station Field -->
+            <div class="form-group">
+              <label for="sourceStation" class="form-label">
+                <span class="label-dot origin-dot"></span> Starting Metro Station
+              </label>
+              <div class="select-wrapper">
+                <select id="sourceStation" name="sourceStation" class="form-select" required>
+                  <option value="" disabled selected>-- Select Origin Station --</option>
+                  <!-- Populated dynamically via JS -->
+                </select>
+              </div>
+              <span class="station-meta-pill" id="sourceMeta">Select starting station</span>
+            </div>
+
+            <!-- Swap Button -->
+            <div class="swap-divider">
+              <button type="button" id="swapBtn" class="swap-btn" title="Swap Starting and Destination Stations" aria-label="Swap Stations">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16" />
+                </svg>
+                <span>Swap</span>
+              </button>
+            </div>
+
+            <!-- Destination Station Field -->
+            <div class="form-group">
+              <label for="destStation" class="form-label">
+                <span class="label-dot dest-dot"></span> Destination Metro Station
+              </label>
+              <div class="select-wrapper">
+                <select id="destStation" name="destStation" class="form-select" required>
+                  <option value="" disabled selected>-- Select Destination Station --</option>
+                  <!-- Populated dynamically via JS -->
+                </select>
+              </div>
+              <span class="station-meta-pill" id="destMeta">Select destination station</span>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div class="form-actions">
+              <button type="submit" id="findRouteBtn" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Find Shortest Route (BFS)</span>
+              </button>
+              
+              <button type="button" id="resetBtn" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Reset</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Disclaimer / Demonstration Notice -->
+          <div class="demo-notice">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            </svg>
+            <p><strong>Demonstration Network:</strong> Simplified Bengaluru Metro model featuring Purple Line, Green Line, and the Majestic Interchange node for academic demonstration.</p>
+          </div>
+        </div>
+
+        <!-- Right Column: Results & Path Output Card -->
+        <div class="card results-card" id="resultsCard">
+          <div class="card-header">
+            <div class="card-icon-badge">📊</div>
+            <div>
+              <h3>Route Calculation Results</h3>
+              <p class="card-subtitle">BFS shortest path output &amp; statistics</p>
+            </div>
+          </div>
+
+          <!-- Empty State (Shown before search) -->
+          <div id="resultsEmpty" class="results-empty">
+            <div class="empty-icon">🗺️</div>
+            <h4>No Route Selected</h4>
+            <p>Select your starting and destination stations on the left and click <strong>"Find Shortest Route"</strong> to execute Breadth-First Search dynamically.</p>
+          </div>
+
+          <!-- Result Container (Shown after search) -->
+          <div id="resultsContent" class="results-content hidden">
+            <!-- Stats Banner -->
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">Total Stops</span>
+                <span class="stat-value" id="statStops">0</span>
+                <span class="stat-unit">station hops</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Stations in Route</span>
+                <span class="stat-value" id="statStationsCount">0</span>
+                <span class="stat-unit">total vertices</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">BFS Explored</span>
+                <span class="stat-value" id="statVisited">0</span>
+                <span class="stat-unit">nodes checked</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Interchange</span>
+                <span class="stat-value" id="statInterchange">None</span>
+                <span class="stat-unit" id="statInterchangeDesc">Direct Line</span>
+              </div>
+            </div>
+
+            <!-- Route Summary Header -->
+            <div class="route-summary-bar" id="routeSummaryBar">
+              <!-- Dynamically populated -->
+            </div>
+
+            <!-- Visual Ordered Station Flow -->
+            <div class="route-flow-container">
+              <h4 class="flow-heading">📍 Step-by-Step Station Itinerary:</h4>
+              <div class="station-timeline" id="stationTimeline">
+                <!-- Timeline items rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Action to jump to visualizer -->
+            <div class="jump-to-visualizer">
+              <button type="button" class="btn btn-outline" id="jumpToVizBtn">
+                <span>🔬 Step-Through BFS Queue Operations &rarr;</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Alert Box (For same station / errors) -->
+          <div id="statusAlert" class="status-alert hidden" role="alert"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Interactive Metro Network Map Section -->
+    <section class="map-section" id="map-section">
+      <div class="container">
+        <div class="section-title-wrap">
+          <span class="section-kicker">Interactive Topology</span>
+          <h2>Bengaluru Metro Demonstration Network Map</h2>
+          <p class="section-sub">
+            Hover over or click any station circle to inspect connections or select as route endpoints. 
+            When a route is calculated, the shortest path will glow brightly on the map.
+          </p>
+        </div>
+
+        <!-- Legend and Map Controls -->
+        <div class="map-legend-bar">
+          <div class="legend-items">
+            <span class="legend-chip purple-line"><span class="line-swatch"></span> Purple Line (East-West)</span>
+            <span class="legend-chip green-line"><span class="line-swatch"></span> Green Line (North-South)</span>
+            <span class="legend-chip interchange"><span class="interchange-swatch"></span> Majestic Interchange</span>
+            <span class="legend-chip active-path"><span class="active-swatch"></span> Active BFS Path</span>
+          </div>
+          <div class="map-actions">
+            <button type="button" class="map-btn" id="resetMapZoomBtn" title="Reset View">Reset Map</button>
+          </div>
+        </div>
+
+        <!-- SVG Map Container -->
+        <div class="svg-map-wrapper">
+          <svg id="metroMapSvg" viewBox="0 0 1020 620" preserveAspectRatio="xMidYMid meet" aria-label="Metro Graph Network Visualization">
+            <defs>
+              <!-- Glow Filter for active path -->
+              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+              <!-- Drop shadow for station nodes -->
+              <filter id="nodeShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.25"/>
+              </filter>
+            </defs>
+
+            <!-- Background Grid Pattern -->
+            <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" stroke-width="0.8" opacity="0.6"/>
+            </pattern>
+            <rect width="100%" height="100%" fill="url(#gridPattern)" />
+
+            <!-- Edge Lines (Graph Edges) Layer -->
+            <g id="mapEdgesGroup"></g>
+
+            <!-- Active BFS Route Highlight Layer -->
+            <g id="mapActiveEdgesGroup"></g>
+
+            <!-- Vertex Nodes (Metro Stations) Layer -->
+            <g id="mapNodesGroup"></g>
+
+            <!-- Text Labels Layer -->
+            <g id="mapLabelsGroup"></g>
+          </svg>
+
+          <!-- Interactive Node Tooltip -->
+          <div id="mapTooltip" class="map-tooltip hidden" role="tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step-by-Step BFS Algorithm & Queue Visualizer -->
+    <section class="visualizer-section" id="visualizer-section">
+      <div class="container">
+        <div class="section-title-wrap">
+          <span class="section-kicker">Data Structure Deep Dive</span>
+          <h2>Step-by-Step BFS Execution Visualizer</h2>
+          <p class="section-sub">
+            Witness how Breadth-First Search utilizes a custom FIFO Queue, Visited Set, and Parent Map 
+            to discover the shortest path level by level.
+          </p>
+        </div>
+
+        <div class="card visualizer-card">
+          <!-- Playback Controls Bar -->
+          <div class="viz-controls-bar">
+            <div class="playback-buttons">
+              <button type="button" class="viz-btn" id="vizFirstBtn" title="First Step">⏮ First</button>
+              <button type="button" class="viz-btn" id="vizPrevBtn" title="Previous Step">◀ Prev</button>
+              <button type="button" class="viz-btn viz-play-btn" id="vizPlayBtn" title="Play / Pause">▶ Play Trace</button>
+              <button type="button" class="viz-btn" id="vizNextBtn" title="Next Step">Next ▶</button>
+              <button type="button" class="viz-btn" id="vizLastBtn" title="Final Step">⏭ Final</button>
+            </div>
+
+            <div class="viz-speed-control">
+              <label for="vizSpeedSelect">Speed:</label>
+              <select id="vizSpeedSelect" class="viz-select">
+                <option value="1500">Slow (1.5s)</option>
+                <option value="800" selected>Normal (0.8s)</option>
+                <option value="350">Fast (0.35s)</option>
+              </select>
+            </div>
+
+            <div class="viz-step-counter">
+              <span id="stepCounterText">Step 0 of 0</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="viz-progress-track">
+            <div class="viz-progress-fill" id="vizProgressFill" style="width: 0%;"></div>
+          </div>
+
+          <!-- Current Step Commentary -->
+          <div class="viz-narrative-box" id="vizNarrative">
+            <span class="narrative-tag" id="narrativeTag">READY</span>
+            <span class="narrative-text" id="narrativeText">Click <strong>"Find Shortest Route"</strong> above to load the execution steps of the BFS algorithm into the visualizer.</span>
+          </div>
+
+          <!-- 4 Core Visual Panels -->
+          <div class="viz-grid">
+            
+            <!-- Panel 1: Queue (FIFO) Visualizer -->
+            <div class="viz-panel queue-panel">
+              <div class="panel-header">
+                <span class="panel-icon">📥</span>
+                <h4>Custom Queue (FIFO)</h4>
+                <span class="badge-count" id="queueSizeBadge">Size: 0</span>
+              </div>
+              <p class="panel-desc">Front element is dequeued first; new discovered neighbors enter at rear.</p>
+              
+              <div class="queue-container">
+                <div class="queue-pointer front-pointer">&larr; FRONT (Dequeue)</div>
+                <div class="queue-track" id="queueTrack">
+                  <div class="queue-empty-msg">Queue is empty</div>
+                </div>
+                <div class="queue-pointer rear-pointer">REAR (Enqueue) &larr;</div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Current Node Being Processed -->
+            <div class="viz-panel active-node-panel">
+              <div class="panel-header">
+                <span class="panel-icon">🔍</span>
+                <h4>Current State</h4>
+              </div>
+              <p class="panel-desc">Station currently dequeued from the front of the queue.</p>
+
+              <div class="active-node-display">
+                <div class="node-indicator">
+                  <span class="sub-label">Processing Station (U):</span>
+                  <div class="active-station-badge" id="currentStationBadge">None</div>
+                </div>
+                <div class="neighbor-indicator">
+                  <span class="sub-label">Examining Neighbor (V):</span>
+                  <div class="active-neighbor-badge" id="currentNeighborBadge">None</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Visited Set -->
+            <div class="viz-panel visited-panel">
+              <div class="panel-header">
+                <span class="panel-icon">✅</span>
+                <h4>Visited Set</h4>
+                <span class="badge-count" id="visitedSizeBadge">0 Stations</span>
+              </div>
+              <p class="panel-desc">Prevents infinite loops and revisiting previously explored stations.</p>
+              
+              <div class="chips-container" id="visitedChipsContainer">
+                <span class="empty-chips-text">No stations visited yet</span>
+              </div>
+            </div>
+
+            <!-- Panel 4: Parent Map (Path Reconstruction Tree) -->
+            <div class="viz-panel parent-panel">
+              <div class="panel-header">
+                <span class="panel-icon">🌲</span>
+                <h4>Parent Pointers Map</h4>
+                <span class="badge-count" id="parentSizeBadge">0 Entries</span>
+              </div>
+              <p class="panel-desc">Maps each discovered station &rarr; the parent node that reached it.</p>
+              
+              <div class="parent-tree-table-wrap">
+                <table class="parent-table" id="parentTable">
+                  <thead>
+                    <tr>
+                      <th>Station (Child)</th>
+                      <th>Parent (Predecessor)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="parentTableBody">
+                    <tr>
+                      <td colspan="2" class="empty-table-msg">No parent mappings recorded yet</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Tabular BFS Step-By-Step Trace Log -->
+          <div class="trace-log-toggle-wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="toggleTraceTableBtn">
+              📋 Toggle Full BFS Execution Trace Table
+            </button>
+          </div>
+
+          <div class="trace-table-container hidden" id="traceTableWrapper">
+            <table class="trace-full-table">
+              <thead>
+                <tr>
+                  <th>Step #</th>
+                  <th>Action</th>
+                  <th>Current Station</th>
+                  <th>Examining Neighbor</th>
+                  <th>Queue Contents</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="traceFullTableBody">
+                <!-- Generated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Structures, BFS Theory & Complexity Section -->
+    <section class="ds-section" id="data-structures-section">
+      <div class="container">
+        <div class="section-title-wrap">
+          <span class="section-kicker">Computer Science Concepts</span>
+          <h2>Data Structures &amp; Algorithm Foundations</h2>
+          <p class="section-sub">
+            A comprehensive breakdown of how Graphs, Queues, and Breadth-First Search work together.
+          </p>
+        </div>
+
+        <div class="grid-three-col">
+          
+          <!-- Card 1: Graph & Adjacency List -->
+          <div class="card ds-card">
+            <div class="ds-card-badge">Data Structure 1</div>
+            <h3>Graph Representation</h3>
+            <p>
+              The metro system is modeled as an <strong>Unweighted, Undirected Graph</strong> 
+              \( G = (V, E) \), where:
+            </p>
+            <ul class="ds-bullet-list">
+              <li><strong>Vertices (Nodes, \(V\)):</strong> Individual metro stations (16 stations in this project).</li>
+              <li><strong>Edges (Connections, \(E\)):</strong> Direct physical metro tracks connecting adjacent stations.</li>
+              <li><strong>Adjacency List:</strong> Each station stores a list of neighboring stations it directly connects to.</li>
+            </ul>
+
+            <div class="code-preview-box">
+              <span class="code-header">Adjacency List Structure:</span>
+              <pre><code>// Graph stored as Adjacency List
+{
+  "Majestic": ["Cubbon Park", "Vijayanagar", 
+               "Yeshwanthpur", "Lalbagh"],
+  "Cubbon Park": ["MG Road", "Majestic"],
+  "MG Road": ["Indiranagar", "Cubbon Park"],
+  ...
+}</code></pre>
+            </div>
+          </div>
+
+          <!-- Card 2: Custom FIFO Queue -->
+          <div class="card ds-card">
+            <div class="ds-card-badge">Data Structure 2</div>
+            <h3>Custom FIFO Queue</h3>
+            <p>
+              A <strong>Queue</strong> follows the First-In, First-Out (FIFO) principle. 
+              In our code, it is implemented manually using an array:
+            </p>
+            <ul class="ds-bullet-list">
+              <li><strong>enqueue(element):</strong> Appends a newly discovered station to the rear: <code>items.push(x)</code>.</li>
+              <li><strong>dequeue():</strong> Removes and returns the oldest station from the front: <code>items.shift()</code>.</li>
+              <li><strong>isEmpty():</strong> Checks if <code>items.length === 0</code>.</li>
+              <li><strong>peek():</strong> Inspects the front station without removing it.</li>
+            </ul>
+
+            <div class="code-preview-box">
+              <span class="code-header">Why a Queue guarantees shortest path?</span>
+              <pre><code>Queue explores nodes in order of distance:
+Level 0: Source station (0 stops)
+Level 1: Direct neighbors (1 stop)
+Level 2: Neighbors of neighbors (2 stops)
+...
+First time target is seen = Fewest stops!</code></pre>
+            </div>
+          </div>
+
+          <!-- Card 3: BFS Algorithm & Backtracking -->
+          <div class="card ds-card">
+            <div class="ds-card-badge">Algorithm</div>
+            <h3>Breadth-First Search (BFS)</h3>
+            <p>
+              BFS traverses the graph layer by layer, guaranteeing the fewest number of stops in an unweighted graph:
+            </p>
+            <ol class="ds-num-list">
+              <li>Enqueue the starting station and mark it as visited.</li>
+              <li>While queue is not empty, dequeue <code>current</code> station.</li>
+              <li>If <code>current</code> is the destination, stop traversal.</li>
+              <li>For each neighbor of <code>current</code> not yet visited:
+                <ul>
+                  <li>Mark neighbor as visited.</li>
+                  <li>Set <code>parent[neighbor] = current</code>.</li>
+                  <li>Enqueue neighbor.</li>
+                </ul>
+              </li>
+              <li>Reconstruct path by following <code>parent</code> pointers backward from destination to origin.</li>
+            </ol>
+          </div>
+
+        </div>
+
+        <!-- Complexity Analysis Banner -->
+        <div class="complexity-card">
+          <div class="complexity-header">
+            <h3>⏱️ Time &amp; Space Complexity Analysis</h3>
+            <p>Mathematical performance evaluation of our Metro BFS implementation:</p>
+          </div>
+
+          <div class="complexity-grid">
+            <div class="comp-box">
+              <div class="comp-tag">TIME COMPLEXITY</div>
+              <div class="comp-math">O(V + E)</div>
+              <p class="comp-desc">
+                Every vertex (station) is enqueued and dequeued at most once: \( O(V) \). 
+                Every edge (metro connection) is examined at most twice (once from each end): \( O(E) \). 
+                Total run time is strictly linear: \( O(V + E) \).
+              </p>
+            </div>
+
+            <div class="comp-box">
+              <div class="comp-tag">SPACE COMPLEXITY</div>
+              <div class="comp-math">O(V)</div>
+              <p class="comp-desc">
+                Memory allocated for the <strong>Queue</strong> stores at most \( V \) stations. 
+                The <strong>Visited Set</strong> and <strong>Parent Map</strong> each hold at most \( V \) entries. 
+                Thus total extra auxiliary space is \( O(V) \).
+              </p>
+            </div>
+
+            <div class="comp-box">
+              <div class="comp-tag">NETWORK SIZE (DEMO)</div>
+              <div class="comp-math">V = 16, E = 15</div>
+              <p class="comp-desc">
+                Our demonstration network contains 16 stations (vertices) and 15 physical connections (edges). 
+                Because \( E \approx V - 1 \), BFS runs near-instantaneously in less than a millisecond.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Adjacency List Explorer -->
+        <div class="card adj-explorer-card">
+          <div class="card-header">
+            <div class="card-icon-badge">📋</div>
+            <div>
+              <h3>Interactive Adjacency List Explorer</h3>
+              <p class="card-subtitle">Click on any station to view its direct connections in the graph</p>
+            </div>
+          </div>
+
+          <div class="adj-explorer-content">
+            <div class="station-tags-bar" id="adjStationChips">
+              <!-- Station filter chips inserted via JS -->
+            </div>
+
+            <div class="adj-details-box" id="adjDetailsBox">
+              <div class="adj-selected-station" id="adjSelectedTitle">Select a station above</div>
+              <div class="adj-connections-list" id="adjConnectionsList">
+                <span class="text-muted">Click any station button above to inspect its graph neighbors.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Viva & College Demonstration Q&A Section -->
+    <section class="viva-section" id="viva-section">
+      <div class="container">
+        <div class="section-title-wrap">
+          <span class="section-kicker">Viva Preparation</span>
+          <h2>Frequently Asked College Viva Questions</h2>
+          <p class="section-sub">
+            Key theoretical and practical questions frequently asked by external examiners during project demonstration.
+          </p>
+        </div>
+
+        <div class="accordion" id="vivaAccordion">
+          
+          <div class="accordion-item">
+            <button class="accordion-header" type="button">
+              <span>1. Why is BFS used instead of DFS (Depth-First Search) for finding the fewest stops?</span>
+              <span class="accordion-icon">+</span>
+            </button>
+            <div class="accordion-body">
+              <p>
+                <strong>BFS explores stations level-by-level</strong> (concentric circles of distance). 
+                Therefore, the first time BFS reaches the destination station, it is guaranteed to have taken the path with the minimum number of edges (fewest stops).
+              </p>
+              <p>
+                In contrast, <strong>DFS traverses as deep as possible</strong> along a single branch before backtracking. 
+                DFS might find a valid route, but it could be circuitous, convoluted, and have many more stops than necessary.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header" type="button">
+              <span>2. Why is an unweighted graph suitable for this problem instead of Dijkstra's algorithm?</span>
+              <span class="accordion-icon">+</span>
+            </button>
+            <div class="accordion-body">
+              <p>
+                In this problem, the metric to minimize is the <strong>number of stations (stops)</strong>, 
+                meaning every station-to-station hop has an equal cost of 1. 
+                When edge weights are uniform (unweighted), <strong>BFS runs in linear time \(O(V + E)\)</strong>, 
+                which is strictly faster and simpler than Dijkstra's algorithm \(O((V + E) \log V)\). 
+                Dijkstra is only required when edges have differing weights such as actual physical track distance or minutes.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header" type="button">
+              <span>3. How does the Parent Map reconstruct the final shortest route?</span>
+              <span class="accordion-icon">+</span>
+            </button>
+            <div class="accordion-body">
+              <p>
+                When BFS discovers an unvisited neighbor <code>V</code> from current station <code>U</code>, 
+                we record <code>parent[V] = U</code>. 
+                Once the destination is reached, we backtrack: start at the destination, look up its parent, 
+                look up that parent's parent, repeating until we reach the source station (whose parent is <code>null</code>). 
+                Reversing this list yields the forward route from start to destination.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header" type="button">
+              <span>4. Why is a Visited Set necessary in the BFS algorithm?</span>
+              <span class="accordion-icon">+</span>
+            </button>
+            <div class="accordion-body">
+              <p>
+                Metro networks are <strong>undirected graphs with bidirectional edges</strong>. 
+                If station A connects to station B, station B also connects back to station A. 
+                Without a <code>visited</code> set, the algorithm would endlessly ping-pong between A and B, 
+                causing an infinite loop and memory exhaustion. Marking stations as visited ensures each station is entered into the queue at most once.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header" type="button">
+              <span>5. What is the role of Majestic in our Bengaluru Metro network?</span>
+              <span class="accordion-icon">+</span>
+            </button>
+            <div class="accordion-body">
+              <p>
+                Majestic is the central <strong>Interchange Vertex</strong>. 
+                Its degree is 4 because it connects to 2 Purple Line stations (Cubbon Park, Vijayanagar) 
+                and 2 Green Line stations (Yeshwanthpur, Lalbagh). 
+                BFS naturally discovers that crossing from Whitefield to Silk Institute requires transiting through Majestic to switch lines.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div class="footer-left">
+        <strong>Metro Route Finder – Fewest Stops</strong>
+        <p>A pure Vanilla JavaScript, HTML5, and CSS3 Mini-Project for Data Structures &amp; Applications.</p>
+      </div>
+      <div class="footer-right">
+        <span class="footer-tag">Algorithms: BFS &bull; Graph &bull; Queue</span>
+        <p class="copyright">&copy; Academic Mini-Project &bull; Bengaluru Metro Demonstration Model</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main JavaScript File -->
+  <script src="script.js"></script>
+</body>
+</html>
